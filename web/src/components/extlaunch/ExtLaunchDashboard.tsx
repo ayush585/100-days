@@ -1,6 +1,6 @@
 "use client";
 
-import { UserButton } from "@clerk/nextjs";
+import { SignOutButton, UserButton } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import type { CSSProperties } from "react";
@@ -238,11 +238,16 @@ export default function ExtLaunchDashboard({
         >
           Daily Log
         </button>
-        <button type="button" className="ghost-btn nav-user" onClick={exportBackup}>
-          Export backup
-        </button>
-        <div className="nav-user">
-          <UserButton afterSignOutUrl={clerkAuthPaths.afterSignOut} />
+        <div className="nav-actions">
+          <button type="button" className="ghost-btn" onClick={exportBackup}>
+            Export backup
+          </button>
+          <UserButton />
+          <SignOutButton redirectUrl={clerkAuthPaths.afterSignOut}>
+            <button type="button" className="ghost-btn">
+              Sign out
+            </button>
+          </SignOutButton>
         </div>
       </div>
 

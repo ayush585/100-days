@@ -55,11 +55,12 @@
   align-items: center;
 }
 
-.extlaunch .nav-user {
+.extlaunch .nav-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .extlaunch .nav-btn {

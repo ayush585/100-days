@@ -22,6 +22,7 @@ export default function RootLayout({
           signUpUrl={clerkAuthPaths.signUp}
           signInFallbackRedirectUrl={clerkAuthPaths.fallbackAfterSignIn}
           signUpFallbackRedirectUrl={clerkAuthPaths.fallbackAfterSignIn}
+          afterSignOutUrl={clerkAuthPaths.afterSignOut}
         >
           {children}
         </ClerkProvider>
