@@ -31,14 +31,31 @@ Keep this string for `.env.local` → `DATABASE_URL`.
 2. Under **Configure → API Keys**, copy:
    - **Publishable key** → `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
    - **Secret key** → `CLERK_SECRET_KEY`
-3. Under **Configure → Paths**, set:
-   - Sign-in URL: `/sign-in`
-   - Sign-up URL: `/sign-up`
-   - After sign-in / sign-out redirects can stay default or point home to `/dashboard`.
+3. Under **Configure → Domains**, add origins Clerk may redirect to:
+   - **Development:** `http://localhost:3000`
+   - **Production:** your Vercel URL, e.g. `https://100-days-is-all-we-got.vercel.app` (no trailing slash).
 
-4. Under **Configure → Domains**, add for local dev:
-   - `http://localhost:3000`  
-   So email/OAuth redirects work locally.
+4. Under **Configure → Paths** (optional clarity; routing is also set in code via `ClerkProvider` and [`src/lib/clerk-paths.ts`](src/lib/clerk-paths.ts)):
+
+| Clerk field | Use |
+|-------------|-----|
+| Fallback development host | `http://localhost:3000` |
+| Home URL | *(leave blank)* — `/` redirects to dashboard or sign-in |
+| Unauthorized sign‑in URL | `/sign-in` *(optional)* |
+| **Sign-in page on development host** | `/sign-in` |
+| **Sign-up page on development host** | `/sign-up` |
+| **After sign out — development host** | `/sign-in` |
+
+Account Portal URLs (`…accounts.dev/...`) stay on Clerk; your app paths are `/sign-in` and `/sign-up` on **localhost** and on your **Vercel domain**.
+
+Optional env on Vercel (same as defaults in code if omitted):
+
+```env
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
+NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
+```
 
 ## 5. Environment file
 

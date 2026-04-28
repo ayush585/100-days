@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import type { CSSProperties } from "react";
 
+import { clerkAuthPaths } from "@/lib/clerk-paths";
+
 import { NICHES_ALL, NICHE_COLORS } from "@/lib/niches";
 import {
   addCustomIdea,
@@ -240,7 +242,7 @@ export default function ExtLaunchDashboard({
           Export backup
         </button>
         <div className="nav-user">
-          <UserButton />
+          <UserButton afterSignOutUrl={clerkAuthPaths.afterSignOut} />
         </div>
       </div>
 

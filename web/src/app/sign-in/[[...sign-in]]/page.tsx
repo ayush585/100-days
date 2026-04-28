@@ -1,5 +1,7 @@
 import { SignIn } from "@clerk/nextjs";
 
+import { clerkAuthPaths } from "@/lib/clerk-paths";
+
 export default function SignInPage() {
   return (
     <div
@@ -13,8 +15,10 @@ export default function SignInPage() {
     >
       <SignIn
         appearance={{ variables: { colorPrimary: "#f0c040" } }}
-        fallbackRedirectUrl="/dashboard"
-        signUpUrl="/sign-up"
+        path={clerkAuthPaths.signIn}
+        routing="path"
+        signUpUrl={clerkAuthPaths.signUp}
+        fallbackRedirectUrl={clerkAuthPaths.fallbackAfterSignIn}
       />
     </div>
   );

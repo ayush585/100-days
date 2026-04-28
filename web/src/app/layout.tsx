@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { ClerkProvider } from "@clerk/nextjs";
 
+import { clerkAuthPaths } from "@/lib/clerk-paths";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +17,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
-        <ClerkProvider>{children}</ClerkProvider>
+        <ClerkProvider
+          signInUrl={clerkAuthPaths.signIn}
+          signUpUrl={clerkAuthPaths.signUp}
+          signInFallbackRedirectUrl={clerkAuthPaths.fallbackAfterSignIn}
+          signUpFallbackRedirectUrl={clerkAuthPaths.fallbackAfterSignIn}
+        >
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );
