@@ -1,0 +1,736 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f0f;--bg2:#161616;--bg3:#1e1e1e;--bg4:#252525;
+  --border:#2a2a2a;--border2:#333;
+  --text:#e8e8e4;--text2:#a0a09a;--text3:#666;
+  --accent:#f0c040;--accent2:#e8a020;
+  --green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#a78bfa;--orange:#fb923c;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* NAV */
+.nav{display:flex;gap:2px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.nav-btn{padding:6px 14px;border:none;background:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;border-radius:var(--radius);cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--accent);color:#000;font-weight:600}
+.nav-title{font-family:'DM Serif Display',serif;font-size:16px;color:var(--accent);margin-right:16px;display:flex;align-items:center}
+
+/* VIEWS */
+.view{display:none;padding:24px 20px}
+.view.active{display:block}
+
+/* HEADINGS */
+.page-hero{margin-bottom:32px}
+.page-emoji{font-size:40px;margin-bottom:8px}
+.page-title{font-family:'DM Serif Display',serif;font-size:32px;color:var(--text);margin-bottom:6px}
+.page-meta{font-size:13px;color:var(--text3)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+.card-sm{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.stat-val{font-size:26px;font-weight:600;color:var(--text)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ATTENDANCE */
+.att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.att-day{aspect-ratio:1;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);cursor:pointer;transition:all .15s;position:relative}
+.att-day:hover{border-color:var(--accent);color:var(--accent)}
+.att-day.present{background:#4ade8022;border-color:#4ade8066;color:var(--green)}
+.att-day.absent{background:#f8717122;border-color:#f8717166;color:var(--red)}
+.att-day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.att-day.future{opacity:.3;cursor:default}
+
+/* WORKFLOW PHASES */
+.phase-block{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.phase-header{padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.phase-header:hover{background:var(--bg3)}
+.phase-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.phase-title{font-weight:600;font-size:15px;flex:1}
+.phase-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.phase-body{padding:0 16px 16px;display:none}
+.phase-body.open{display:block}
+.phase-time{font-size:11px;color:var(--text3);margin-bottom:12px;font-family:'JetBrains Mono',monospace}
+
+/* CHECKLIST */
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.check-item:last-child{border-bottom:none}
+.check-item:hover .check-box{border-color:var(--accent)}
+.check-box{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box.done{background:var(--green);border-color:var(--green)}
+.check-box.done::after{content:'✓';font-size:10px;color:#000;font-weight:700}
+.check-label{font-size:13px;flex:1}
+.check-label.done{text-decoration:line-through;color:var(--text3)}
+.check-note{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* IDEAS TABLE */
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search-box{flex:1;min-width:180px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:7px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px}
+.search-box::placeholder{color:var(--text3)}
+.search-box:focus{outline:none;border-color:var(--accent)}
+.sel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer}
+.sel:focus{outline:none;border-color:var(--accent)}
+
+.tbl-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+thead{background:var(--bg3)}
+th{padding:9px 10px;text-align:left;color:var(--text3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.rank-cell{width:32px;font-size:11px;color:var(--text3)}
+.name-cell{font-weight:500;font-size:13px;width:175px}
+.desc-cell{color:var(--text2);font-size:12px}
+.niche-badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500;white-space:nowrap}
+.score-cell{width:90px}
+.score-wrap{display:flex;align-items:center;gap:6px}
+.score-bg{flex:1;height:3px;background:var(--bg4);border-radius:2px}
+.score-fill{height:3px;border-radius:2px}
+.chk-cell{width:48px;text-align:center}
+.idea-check{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:3px;cursor:pointer;appearance:none;background:transparent;transition:all .15s}
+.idea-check:checked{background:var(--accent);border-color:var(--accent)}
+.idea-check:hover{border-color:var(--accent)}
+.idea-check:focus{outline:none}
+.done-row td{opacity:.45}
+.done-row .name-cell{text-decoration:line-through}
+
+/* BADGE row for execute */
+.execute-btn{background:var(--accent);color:#000;border:none;border-radius:var(--radius);padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.execute-btn:hover{background:var(--accent2)}
+
+/* POST PROD */
+.prod-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px}
+.prod-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.prod-name{font-weight:600;font-size:15px}
+.status-pill{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.stat-developing{background:#60a5fa22;color:var(--blue);border:1px solid #60a5fa44}
+.stat-live{background:#4ade8022;color:var(--green);border:1px solid #4ade8044}
+.stat-review{background:#fb923c22;color:var(--orange);border:1px solid #fb923c44}
+.growth-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.growth-stat{background:var(--bg3);border-radius:var(--radius);padding:8px;text-align:center}
+.growth-val{font-size:18px;font-weight:600;color:var(--text)}
+.growth-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.sched-row{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--text2)}
+.sched-input{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px}
+.sched-input:focus{outline:none;border-color:var(--accent)}
+
+/* DAILY LOG */
+.log-entry{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px}
+.log-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:8px}
+.log-item{font-size:13px;color:var(--text2);padding:3px 0;display:flex;align-items:center;gap:8px}
+.log-role{font-size:10px;padding:2px 6px;border-radius:20px;font-weight:500;flex-shrink:0}
+.role-cto{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa44}
+.role-ceo{background:#fb923c22;color:var(--orange);border:1px solid #fb923c44}
+.role-design{background:#60a5fa22;color:var(--blue);border:1px solid #60a5fa44}
+
+/* TODAY PICKER */
+.today-pick{background:var(--bg3);border:1px solid var(--accent);border-radius:var(--radius-lg);padding:16px;margin-bottom:20px}
+.today-pick-title{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px}
+.today-pick-name{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px;font-family:'DM Serif Display',serif}
+.today-pick-desc{font-size:13px;color:var(--text2)}
+.pick-btn{margin-top:10px;background:none;border:1px solid var(--border2);border-radius:var(--radius);padding:6px 14px;color:var(--text2);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.pick-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* PROGRESS BAR */
+.prog-bar-bg{background:var(--bg3);border-radius:20px;height:8px;overflow:hidden;margin-bottom:4px}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;transition:width .5s}
+
+/* TAG WEEK DAYS */
+.day-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.day-lbl{font-size:9px;color:var(--text3);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+
+/* NOTIF TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--accent);border-radius:var(--radius);padding:10px 16px;font-size:13px;color:var(--accent);z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<h2 class="sr-only">Chrome Extension 100-Day Challenge — Notion Dashboard</h2>
+
+<div class="nav">
+  <div class="nav-title">🧩 ExtLaunch</div>
+  <button class="nav-btn active" onclick="show('dashboard',this)">Dashboard</button>
+  <button class="nav-btn" onclick="show('ideas',this)">Ideas Vault</button>
+  <button class="nav-btn" onclick="show('workflow',this)">Daily Workflow</button>
+  <button class="nav-btn" onclick="show('postprod',this)">Post Production</button>
+  <button class="nav-btn" onclick="show('log',this)">Daily Log</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="view active" id="view-dashboard">
+  <div class="page-hero">
+    <div class="page-emoji">🚀</div>
+    <div class="page-title">100-Day Chrome Extension Challenge</div>
+    <div class="page-meta">Goal: Ship 1 extension per day · Grow organically on X & LinkedIn · Track everything</div>
+  </div>
+
+  <div class="stat-grid" id="dash-stats"></div>
+
+  <!-- TODAY'S IDEA -->
+  <div class="today-pick" id="today-pick-block">
+    <div class="today-pick-title">Today's Idea to Build</div>
+    <div class="today-pick-name" id="today-pick-name">—</div>
+    <div class="today-pick-desc" id="today-pick-desc"></div>
+    <button class="pick-btn" onclick="pickRandom()">↻ Pick different idea</button>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="card" style="margin-bottom:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-weight:600;font-size:15px">Attendance Tracker — Day <span id="curr-day">1</span> of 100</div>
+      <div style="display:flex;gap:8px">
+        <button class="execute-btn" onclick="markToday('present')" style="background:var(--green)">✓ Present</button>
+        <button class="execute-btn" onclick="markToday('absent')" style="background:var(--red)">✗ Absent</button>
+      </div>
+    </div>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="prog-bar" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px" id="prog-label">0 / 100 days completed</div>
+    <div class="day-labels">
+      <div class="day-lbl">Mon</div><div class="day-lbl">Tue</div><div class="day-lbl">Wed</div><div class="day-lbl">Thu</div><div class="day-lbl">Fri</div><div class="day-lbl">Sat</div><div class="day-lbl">Sun</div>
+    </div>
+    <div class="att-grid" id="att-grid"></div>
+    <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--text3)">
+      <span><span style="color:var(--green)">■</span> Present</span>
+      <span><span style="color:var(--red)">■</span> Absent</span>
+      <span><span style="color:var(--accent)">■</span> Today</span>
+    </div>
+  </div>
+
+  <!-- WORKFLOW SUMMARY -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+    <div class="card">
+      <div style="font-size:11px;color:var(--purple);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:8px">CTO Phase (0–5 hrs)</div>
+      <div class="check-item" onclick="toggleDash('cto1')"><div class="check-box" id="cto1-box"></div><div><div class="check-label" id="cto1-lbl">Pick today's idea</div></div></div>
+      <div class="check-item" onclick="toggleDash('cto2')"><div class="check-box" id="cto2-box"></div><div><div class="check-label" id="cto2-lbl">Build production-ready extension</div></div></div>
+      <div class="check-item" onclick="toggleDash('cto3')"><div class="check-box" id="cto3-box"></div><div><div class="check-label" id="cto3-lbl">Debug & QA testing</div></div></div>
+      <div class="check-item" onclick="toggleDash('cto4')"><div class="check-box" id="cto4-box"></div><div><div class="check-label" id="cto4-lbl">CEO designs logo & reviews UI/UX</div></div></div>
+      <div class="check-item" onclick="toggleDash('cto5')"><div class="check-box" id="cto5-box"></div><div><div class="check-label" id="cto5-lbl">Publish to Chrome Web Store</div></div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--orange);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:8px">CEO Phase (5–10 hrs)</div>
+      <div class="check-item" onclick="toggleDash('ceo1')"><div class="check-box" id="ceo1-box"></div><div><div class="check-label" id="ceo1-lbl">Manage extension inventory</div></div></div>
+      <div class="check-item" onclick="toggleDash('ceo2')"><div class="check-box" id="ceo2-box"></div><div><div class="check-label" id="ceo2-lbl">Write X (Twitter) post</div></div></div>
+      <div class="check-item" onclick="toggleDash('ceo3')"><div class="check-box" id="ceo3-box"></div><div><div class="check-label" id="ceo3-lbl">Write LinkedIn article</div></div></div>
+      <div class="check-item" onclick="toggleDash('ceo4')"><div class="check-box" id="ceo4-box"></div><div><div class="check-label" id="ceo4-lbl">Engage with audience / replies</div></div></div>
+      <div class="check-item" onclick="toggleDash('ceo5')"><div class="check-box" id="ceo5-box"></div><div><div class="check-label" id="ceo5-lbl">Track organic growth metrics</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- IDEAS VAULT -->
+<div class="view" id="view-ideas">
+  <div class="page-hero">
+    <div class="page-emoji">💡</div>
+    <div class="page-title">Ideas Vault</div>
+    <div class="page-meta">220 ideas ranked by viral potential · Check off when executed</div>
+  </div>
+  <div class="toolbar">
+    <input class="search-box" id="q" placeholder="Search ideas..." oninput="renderIdeas()">
+    <select class="sel" id="niche-f" onchange="renderIdeas()"><option value="">All niches</option></select>
+    <select class="sel" id="status-f" onchange="renderIdeas()">
+      <option value="">All status</option>
+      <option value="pending">Pending</option>
+      <option value="done">Executed</option>
+    </select>
+  </div>
+  <div class="stat-grid" id="ideas-stats"></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:32px">#</th>
+        <th style="width:175px">Extension Name</th>
+        <th>What it does</th>
+        <th style="width:115px">Niche</th>
+        <th style="width:90px">Viral Score</th>
+        <th style="width:48px;text-align:center">Done</th>
+      </tr></thead>
+      <tbody id="ideas-tbody"></tbody>
+    </table>
+  </div>
+  <div id="ideas-no-res" style="display:none;text-align:center;color:var(--text3);padding:40px;font-size:13px">No ideas match your filters.</div>
+</div>
+
+<!-- WORKFLOW -->
+<div class="view" id="view-workflow">
+  <div class="page-hero">
+    <div class="page-emoji">⚙️</div>
+    <div class="page-title">Daily Workflow</div>
+    <div class="page-meta">10-hour production pipeline · CTO builds · CEO grows</div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header" onclick="togglePhase('p0')">
+      <div class="phase-dot" style="background:var(--accent)"></div>
+      <div class="phase-title">Phase 0 — Idea Selection</div>
+      <div class="phase-badge" style="background:var(--accent)22;color:var(--accent);border:1px solid var(--accent)44">Start of Day</div>
+      <span style="color:var(--text3);font-size:16px" id="p0-arrow">▸</span>
+    </div>
+    <div class="phase-body" id="p0">
+      <div class="phase-time">⏱ 09:00 — 09:15</div>
+      <div class="check-item" onclick="toggleCheck('w0a')"><div class="check-box" id="w0a-box"></div><div><div class="check-label" id="w0a-lbl">Open Ideas Vault and pick today's extension</div><div class="check-note">Sort by viral score. Pick from top undone ideas.</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w0b')"><div class="check-box" id="w0b-box"></div><div><div class="check-label" id="w0b-lbl">Mark idea as "In Progress" in vault</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w0c')"><div class="check-box" id="w0c-box"></div><div><div class="check-label" id="w0c-lbl">Brief 15-min team standup / idea alignment</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header" onclick="togglePhase('p1')">
+      <div class="phase-dot" style="background:var(--purple)"></div>
+      <div class="phase-title">Phase 1 — CTO: Build & Debug</div>
+      <div class="phase-badge" style="background:var(--purple)22;color:var(--purple);border:1px solid var(--purple)44">0–5 hours</div>
+      <span style="color:var(--text3);font-size:16px" id="p1-arrow">▸</span>
+    </div>
+    <div class="phase-body" id="p1">
+      <div class="phase-time">⏱ 09:15 — 14:15 · CTO Responsibility</div>
+      <div class="check-item" onclick="toggleCheck('w1a')"><div class="check-box" id="w1a-box"></div><div><div class="check-label" id="w1a-lbl">Set up Chrome extension boilerplate</div><div class="check-note">manifest.json, popup.html, background.js structure</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w1b')"><div class="check-box" id="w1b-box"></div><div><div class="check-label" id="w1b-lbl">Implement core functionality</div><div class="check-note">Primary feature must be production-ready</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w1c')"><div class="check-box" id="w1c-box"></div><div><div class="check-label" id="w1c-lbl">Test on 3+ websites for edge cases</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w1d')"><div class="check-box" id="w1d-box"></div><div><div class="check-label" id="w1d-lbl">Debug: fix all console errors & warnings</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w1e')"><div class="check-box" id="w1e-box"></div><div><div class="check-label" id="w1e-lbl">Write clear extension description & permissions list</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w1f')"><div class="check-box" id="w1f-box"></div><div><div class="check-label" id="w1f-lbl">Package as .zip for store submission</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header" onclick="togglePhase('p2')">
+      <div class="phase-dot" style="background:var(--blue)"></div>
+      <div class="phase-title">Phase 1.5 — CEO: Logo & UI/UX Review</div>
+      <div class="phase-badge" style="background:var(--blue)22;color:var(--blue);border:1px solid var(--blue)44">After build</div>
+      <span style="color:var(--text3);font-size:16px" id="p2-arrow">▸</span>
+    </div>
+    <div class="phase-body" id="p2">
+      <div class="phase-time">⏱ ~13:30 — 14:15 · CEO Responsibility</div>
+      <div class="check-item" onclick="toggleCheck('w2a')"><div class="check-box" id="w2a-box"></div><div><div class="check-label" id="w2a-lbl">Design 128×128px extension logo</div><div class="check-note">Must match extension's purpose visually</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w2b')"><div class="check-box" id="w2b-box"></div><div><div class="check-label" id="w2b-lbl">Examine popup UI/UX flow</div><div class="check-note">Check clarity, spacing, button accessibility</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w2c')"><div class="check-box" id="w2c-box"></div><div><div class="check-label" id="w2c-lbl">Request CTO fixes before submission if needed</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w2d')"><div class="check-box" id="w2d-box"></div><div><div class="check-label" id="w2d-lbl">Approve final build for store submission</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header" onclick="togglePhase('p3')">
+      <div class="phase-dot" style="background:var(--green)"></div>
+      <div class="phase-title">Phase 2 — CTO: Chrome Web Store Publish</div>
+      <div class="phase-badge" style="background:var(--green)22;color:var(--green);border:1px solid var(--green)44">After approval</div>
+      <span style="color:var(--text3);font-size:16px" id="p3-arrow">▸</span>
+    </div>
+    <div class="phase-body" id="p3">
+      <div class="phase-time">⏱ 14:15 — 15:00 · CTO Responsibility</div>
+      <div class="check-item" onclick="toggleCheck('w3a')"><div class="check-box" id="w3a-box"></div><div><div class="check-label" id="w3a-lbl">Upload .zip to Chrome Developer Dashboard</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w3b')"><div class="check-box" id="w3b-box"></div><div><div class="check-label" id="w3b-lbl">Fill in store listing: title, description, category</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w3c')"><div class="check-box" id="w3c-box"></div><div><div class="check-label" id="w3c-lbl">Upload screenshots & promotional images</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w3d')"><div class="check-box" id="w3d-box"></div><div><div class="check-label" id="w3d-lbl">Submit for Google review</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w3e')"><div class="check-box" id="w3e-box"></div><div><div class="check-label" id="w3e-lbl">Add to Post Production tracker</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header" onclick="togglePhase('p4')">
+      <div class="phase-dot" style="background:var(--orange)"></div>
+      <div class="phase-title">Phase 3 — CEO: Growth & Distribution</div>
+      <div class="phase-badge" style="background:var(--orange)22;color:var(--orange);border:1px solid var(--orange)44">5–10 hours</div>
+      <span style="color:var(--text3);font-size:16px" id="p4-arrow">▸</span>
+    </div>
+    <div class="phase-body" id="p4">
+      <div class="phase-time">⏱ 14:00 — 19:00 · CEO Responsibility</div>
+      <div class="check-item" onclick="toggleCheck('w4a')"><div class="check-box" id="w4a-box"></div><div><div class="check-label" id="w4a-lbl">Update extension inventory spreadsheet</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w4b')"><div class="check-box" id="w4b-box"></div><div><div class="check-label" id="w4b-lbl">Write Twitter/X thread (3–5 tweets) about today's extension</div><div class="check-note">Include demo GIF, value prop, store link</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w4c')"><div class="check-box" id="w4c-box"></div><div><div class="check-label" id="w4c-lbl">Post LinkedIn article about today's extension</div><div class="check-note">Behind-the-scenes angle, target devs & PMs</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w4d')"><div class="check-box" id="w4d-box"></div><div><div class="check-label" id="w4d-lbl">Reply to all comments & DMs from yesterday's posts</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w4e')"><div class="check-box" id="w4e-box"></div><div><div class="check-label" id="w4e-lbl">Submit to ProductHunt / Reddit r/chrome if applicable</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w4f')"><div class="check-box" id="w4f-box"></div><div><div class="check-label" id="w4f-lbl">Log today's user install numbers</div></div></div>
+      <div class="check-item" onclick="toggleCheck('w4g')"><div class="check-box" id="w4g-box"></div><div><div class="check-label" id="w4g-lbl">Record EOD summary in Daily Log</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- POST PRODUCTION -->
+<div class="view" id="view-postprod">
+  <div class="page-hero">
+    <div class="page-emoji">📦</div>
+    <div class="page-title">Post Production</div>
+    <div class="page-meta">Track growth, schedule posts, monitor live extensions</div>
+  </div>
+  <div class="stat-grid" id="prod-stats"></div>
+  <div id="prod-list"><div style="color:var(--text3);font-size:13px;text-align:center;padding:40px">No extensions in post production yet. Execute ideas from the Ideas Vault to populate this.</div></div>
+</div>
+
+<!-- DAILY LOG -->
+<div class="view" id="view-log">
+  <div class="page-hero">
+    <div class="page-emoji">📋</div>
+    <div class="page-title">Daily Log Database</div>
+    <div class="page-meta">Automatic record of every day's activities</div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div style="font-weight:600;margin-bottom:12px;font-size:15px">Log Today's Entry</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Extension Built</div>
+        <input id="log-ext" class="search-box" style="width:100%" placeholder="Extension name...">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Day #</div>
+        <input id="log-day" class="search-box" type="number" style="width:100%" placeholder="1" min="1" max="100">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">CTO Status</div>
+        <select class="sel" id="log-cto" style="width:100%">
+          <option>Build complete</option>
+          <option>Debug needed</option>
+          <option>Blocked</option>
+          <option>Published</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">CEO Status</div>
+        <select class="sel" id="log-ceo" style="width:100%">
+          <option>Posted on X+LinkedIn</option>
+          <option>Only X posted</option>
+          <option>Scheduled</option>
+          <option>In progress</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Installs Today</div>
+        <input id="log-installs" class="search-box" type="number" style="width:100%" placeholder="0">
+      </div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Notes</div>
+      <input id="log-notes" class="search-box" style="width:100%" placeholder="Any blockers, wins, ideas...">
+    </div>
+    <button class="execute-btn" onclick="saveLog()" style="width:100%;padding:8px">+ Save Log Entry</button>
+  </div>
+
+  <div id="log-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const NICHES_ALL=["Productivity","Writing","Social Media","Shopping","YouTube & Video","Developer","Health","Education","Privacy","Entertainment","News","Design","Travel","Utility","AI Tools","Finance","Job & Career","Gaming","Browser Customization","Misc"];
+const NC={"Productivity":"#3b82f6","Writing":"#8b5cf6","Social Media":"#ec4899","Shopping":"#f59e0b","YouTube & Video":"#ef4444","Developer":"#10b981","Health":"#06b6d4","Education":"#f97316","Privacy":"#6366f1","Entertainment":"#a855f7","News":"#84cc16","Design":"#e879f9","Travel":"#14b8a6","Utility":"#94a3b8","AI Tools":"#f43f5e","Finance":"#22c55e","Job & Career":"#0ea5e9","Gaming":"#7c3aed","Browser Customization":"#d97706","Misc":"#64748b"};
+
+const IDEAS=[
+[1,"Tab Hibernator","Auto-suspend inactive tabs to free RAM","Productivity",88],[2,"Focus Timer","Pomodoro timer in your toolbar","Productivity",85],[3,"Quick Sticky Notes","Pin notes to any webpage instantly","Productivity",82],[4,"Tab Groups Saver","Save and restore tab group sessions","Productivity",78],[5,"Daily Planner New Tab","Replace new tab with a daily task list","Productivity",80],[6,"Meeting Countdown","Time until next calendar event in toolbar","Productivity",76],[7,"Clipboard History","Multi-item clipboard with search","Productivity",87],[8,"Screenshot Annotator","Capture, annotate, and share screenshots","Productivity",83],[9,"Text Expander Lite","Shortcuts that expand to full phrases","Productivity",79],[10,"Reading Time Estimator","Shows how long an article will take to read","Productivity",71],[11,"Distraction Blocker","Block websites during focus sessions","Productivity",86],[12,"Auto Tab Closer","Close duplicate or old tabs automatically","Productivity",74],[13,"Window Session Manager","Save and restore multiple browser windows","Productivity",75],[14,"Inline Calculator","Type math anywhere, get instant results","Productivity",77],[15,"URL Shortener","Shorten current page URL in one click","Productivity",69],[16,"Word Counter Pro","Real-time word/char/sentence count on any text","Writing",73],[17,"Tone Detector","Detect the tone of selected text","Writing",70],[18,"Readability Score","Flesch-Kincaid grade for any page","Writing",65],[19,"Passive Voice Highlighter","Highlights passive voice constructions","Writing",67],[20,"Clichés Detector","Underlines overused phrases in your writing","Writing",66],[21,"Synonym Tooltip","Hover over any word to see synonyms","Writing",72],[22,"Email Subject Grader","Scores email subject lines for open rates","Writing",74],[23,"Writing Streak Tracker","Tracks daily writing habit across the web","Writing",63],[24,"Hemingway Mode","Highlights complex sentences live as you type","Writing",71],[25,"Auto Translator Tooltip","Hover over foreign words to translate them","Writing",80],[26,"Markdown Preview","Preview raw Markdown instantly in browser","Writing",68],[27,"Smart Quotes Fixer","Converts straight quotes to typographic quotes","Writing",55],[28,"Blog Outline Generator","Generates H2/H3 outline from any article","Writing",69],[29,"Proofreading Sidebar","Grammar and spelling sidebar for any textbox","Writing",76],[30,"Dictionary Popup","Double-click any word to see definition","Writing",78],[31,"Twitter/X Character Counter","Enhanced counter with thread builder","Social Media",82],[32,"LinkedIn Post Formatter","Bold/italic formatting for LinkedIn posts","Social Media",79],[33,"Instagram Downloader","Download photos and reels from Instagram","Social Media",92],[34,"TikTok No Watermark Saver","Save TikTok videos without watermark","Social Media",94],[35,"Reddit Enhancement Plus","Night mode, infinite scroll, media previews","Social Media",88],[36,"Hide Social Counts","Remove like/follower counts to reduce anxiety","Social Media",75],[37,"Tweet Scheduler Preview","Preview how tweets look before posting","Social Media",70],[38,"LinkedIn Autoconnect Filter","Add personalized notes to connection requests","Social Media",67],[39,"YouTube Shorts Skipper","Skip Shorts and stay on long-form content","Social Media",84],[40,"Social Media Time Limit","Daily limits per social platform with alerts","Social Media",80],[41,"Facebook Feed Cleaner","Hide ads and sponsored posts from Facebook","Social Media",85],[42,"Profile Picture Zoom","Click to zoom profile pictures on any platform","Social Media",76],[43,"Comment Saver","Save comments from any social platform","Social Media",65],[44,"Unfollow Tracker","See who unfollowed you on Twitter/X","Social Media",83],[45,"Mute Keywords","Mute posts containing specific words","Social Media",77],[46,"Price History Tracker","Price history graph on Amazon/eBay","Shopping",91],[47,"Coupon Auto-Apply","Auto-tests coupon codes at checkout","Shopping",95],[48,"Cashback Finder","Notifies when cashback is available","Shopping",88],[49,"Wishlist Across Sites","Universal wishlist from any e-commerce site","Shopping",82],[50,"Price Drop Alert","Set alerts when product prices drop","Shopping",87],[51,"Amazon Review Checker","Detects fake reviews using rating analysis","Shopping",90],[52,"Currency Converter Hover","Hover over any price to convert currency","Shopping",86],[53,"Size Guide Aggregator","Shows size charts for clothing stores","Shopping",72],[54,"Buy vs Rent Calculator","Financial calculator on real estate pages","Shopping",68],[55,"Receipt Organizer","Save order confirmations from email","Shopping",74],[56,"Subscription Tracker","Tracks recurring charges from browser history","Shopping",83],[57,"Carbon Footprint Label","Estimated carbon cost of products","Shopping",63],[58,"Price Per Unit Calculator","Auto-calculates price-per-unit on grocery sites","Shopping",71],[59,"Return Policy Finder","Shows return policy on any store page","Shopping",77],[60,"Deal Expiry Timer","Countdown for limited-time deals","Shopping",78],[61,"YouTube Speed Booster","Keyboard shortcuts for 0.25x speed increments","YouTube & Video",81],[62,"Video Transcript Viewer","Full transcript beside any YouTube video","YouTube & Video",85],[63,"Skip Silence","Auto-skips silent pauses in videos","YouTube & Video",82],[64,"YouTube Distraction Free","Hides sidebar, comments, and suggestions","YouTube & Video",84],[65,"Chapter Bookmarks","Bookmark specific timestamps in videos","YouTube & Video",76],[66,"Ad Skip Shortcut","One-key skip for YouTube ads","YouTube & Video",89],[67,"Thumbnail Downloader","Download thumbnails from YouTube in HD","YouTube & Video",73],[68,"Video Summary AI","Summarize any YouTube video with AI","YouTube & Video",90],[69,"Loop Segment","Loop a specific section of a YouTube video","YouTube & Video",74],[70,"Dark Mode for YouTube","Forceful dark mode everywhere on YouTube","YouTube & Video",80],[71,"Watch Party Sync","Sync YouTube playback across users","YouTube & Video",78],[72,"Subtitles Styler","Customize font/color/size of YouTube subtitles","YouTube & Video",65],[73,"Video Download Helper","Download videos from any site","YouTube & Video",86],[74,"YouTube Stats Overlay","View velocity and engagement stats","YouTube & Video",71],[75,"Netflix Party Clone","Watch Netflix in sync with friends","YouTube & Video",85],[76,"JSON Formatter","Pretty-print JSON in browser tabs","Developer",87],[77,"CSS Grid Visualizer","Overlay CSS grid lines on any page","Developer",72],[78,"API Response Viewer","Formats API responses with syntax highlighting","Developer",83],[79,"Font Inspector","Click any text to see its font details","Developer",78],[80,"Color Picker Pro","Pick colors from anywhere on screen","Developer",85],[81,"Page Load Timer","Shows load time for every page in toolbar","Developer",74],[82,"localStorage Inspector","View and edit localStorage from any page","Developer",76],[83,"Breakpoint Indicator","Shows current CSS breakpoint in corner","Developer",71],[84,"GitHub Code Enhancer","Line numbers, file tree, dark theme for GitHub","Developer",86],[85,"Request Blocker","Block specific network requests on any site","Developer",70],[86,"Regex Tester Overlay","Test regex patterns on any selected text","Developer",73],[87,"HTTP Status Checker","Check HTTP status code of any URL","Developer",68],[88,"Accessibility Auditor","Run instant WCAG checks on the current page","Developer",77],[89,"Cookie Inspector","View and delete cookies on any site","Developer",72],[90,"Tailwind Class Finder","Hover to see Tailwind classes on elements","Developer",80],[91,"Eye Rest Reminder","20-20-20 rule reminders to protect your eyes","Health",82],[92,"Posture Check Alarm","Periodic reminders to sit up straight","Health",74],[93,"Hydration Reminder","Reminds you to drink water every hour","Health",79],[94,"Screen Time Dashboard","Daily report of time spent per website","Health",85],[95,"Blue Light Filter","Applies warm tint to reduce blue light","Health",81],[96,"Breathing Exercise Popup","Quick guided breathing sessions","Health",76],[97,"Caffeine Tracker","Log caffeine intake and see daily limits","Health",70],[98,"Step Goal Reminder","Reminds you to hit your step goal mid-day","Health",65],[99,"Mood Tracker","Log your mood throughout the day","Health",72],[100,"Doomscrolling Detector","Alerts when you've been passively scrolling too long","Health",88],[101,"Neck Stretch Timer","Neck stretch micro-break reminders","Health",68],[102,"Night Mode Scheduler","Auto-applies dark mode at sunset","Health",77],[103,"Screen Brightness Controller","Control brightness beyond OS limits","Health",73],[104,"Lunch Break Reminder","Nudges you to take breaks during work hours","Health",71],[105,"Sleep Schedule Tracker","Logs when you stop browsing to track sleep","Health",66],[106,"Flashcard Generator","Turn selected text into Anki-style flashcards","Education",84],[107,"Wiki Summary Sidebar","Wikipedia summary for any selected word","Education",82],[108,"Concept Map Builder","Visually link concepts from what you read","Education",70],[109,"Learn a Word Daily","New tab shows a word with definition and etymology","Education",75],[110,"Speed Reader Mode","RSVP-style speed reading mode for articles","Education",78],[111,"Citation Generator","Auto-generate APA/MLA/Chicago citations","Education",88],[112,"Research Highlighter","Highlight and export quotes from research","Education",80],[113,"Study Timer","Structured study session tracker with subjects","Education",76],[114,"Math Equation Renderer","Render LaTeX equations on any page","Education",72],[115,"Language Immersion Mode","Replaces some words with foreign equivalents","Education",74],[116,"PDF Annotator","Highlight and annotate PDFs in browser","Education",85],[117,"Quiz Me on This","Generates quiz questions from any article","Education",79],[118,"Typing Speed Tracker","Tracks your WPM in real time as you type","Education",73],[119,"Reading List Tracker","Build and track your reading list from any page","Education",77],[120,"Pomodoro Study Sessions","Focus/break cycles optimized for studying","Education",75],[121,"Tracker Blocker","Blocks invisible trackers on every site","Privacy",91],[122,"Password Strength Meter","Real-time strength checker for password fields","Privacy",84],[123,"HTTPS Enforcer","Forces HTTPS on every site you visit","Privacy",79],[124,"Email Alias Generator","Create disposable email aliases instantly","Privacy",85],[125,"Cookie Consent Auto-Reject","Auto-rejects non-essential cookies","Privacy",88],[126,"Data Breach Checker","Check if your email was in a data breach","Privacy",87],[127,"Incognito Quick Launch","Open any link in incognito with one click","Privacy",82],[128,"Fingerprint Spoofer","Randomizes browser fingerprint data","Privacy",75],[129,"Social Login Blocker","Warns before using Facebook/Google login","Privacy",70],[130,"IP Address Hider Reminder","Notifies when browsing without VPN on public WiFi","Privacy",76],[131,"Permission Auditor","Shows what permissions each site has requested","Privacy",72],[132,"Auto-Clear History","Clears browsing history on schedule","Privacy",74],[133,"Link Safety Checker","Scans links before you click them","Privacy",83],[134,"Phishing Detector","Warns you when a site looks like phishing","Privacy",86],[135,"Spotify Mini Player","Control Spotify from any tab","Entertainment",88],[136,"Movie Ratings Overlay","IMDb/RT ratings on Netflix/Prime thumbnails","Entertainment",90],[137,"Podcast Speed Controller","Control podcast speed on any streaming site","Entertainment",80],[138,"GIF Finder","Search and insert GIFs into any text field","Entertainment",83],[139,"Meme Generator Popup","Create memes from any image on the web","Entertainment",85],[140,"Sports Score Ticker","Live scores in toolbar for your teams","Entertainment",82],[141,"Random Movie Picker","Picks a random movie based on your mood","Entertainment",79],[142,"Lyrics Overlay","Shows lyrics while music plays on Spotify","Entertainment",84],[143,"Ambient Sound Player","Play lo-fi/nature sounds in background","Entertainment",80],[144,"Chess Puzzle Daily","New tab shows a daily chess puzzle","Entertainment",72],[145,"eBook Reader Mode","Converts articles into book-reading experience","Entertainment",74],[146,"Random Wikipedia Article","One-click to a random interesting Wikipedia page","Entertainment",70],[147,"Anime Tracker","Track episodes watched across anime platforms","Entertainment",75],[148,"Paywall Bypasser","Removes soft paywalls from news sites","News",93],[149,"News Bias Indicator","Shows political lean of news sources","News",86],[150,"Fact-Check Sidebar","Shows related fact-checks for news articles","News",84],[151,"Article Summarizer","Summarizes any news article in 3 bullets","News",87],[152,"Reading Mode","Clean distraction-free reader for any article","News",83],[153,"RSS Feed to Browser","Follow any site's RSS feed from toolbar","News",72],[154,"Headlines at a Glance","New tab shows top headlines from your sources","News",78],[155,"Archive Snapshot","One-click to view archived version of any page","News",82],[156,"Twitter Thread Reader","View Twitter threads as clean articles","News",85],[157,"Media Source Transparency","Shows who owns and funds news sites","News",76],[158,"Newsletter Archive Viewer","Read Substack newsletters without subscribing","News",80],[159,"Article Age Badge","Shows publication date badge on every article link","News",74],[160,"Color Palette Extractor","Extract color palette from any image or page","Design",85],[161,"Font Pair Suggester","Suggests matching fonts for any selected font","Design",78],[162,"Grid Overlay","Overlay a responsive grid on any website","Design",72],[163,"Logo Downloader","Download logos from any company's website","Design",80],[164,"Spacing Inspector","Visualize padding/margin of any page element","Design",74],[165,"Mood Board Builder","Save images from anywhere to a mood board","Design",81],[166,"Icon Finder Quick Search","Search icons from multiple libraries at once","Design",79],[167,"Shadow Generator","Generate CSS box-shadow code visually","Design",75],[168,"Gradient Picker","Pick gradients from any web page","Design",77],[169,"Design Inspiration Feed","Curated daily design inspiration in new tab","Design",74],[170,"Flight Price Predictor","Tells you if prices will rise or fall","Travel",88],[171,"Hotel Deal Finder","Finds lower prices for hotels across booking sites","Travel",85],[172,"World Clock Widget","Current time in any city from toolbar","Travel",82],[173,"Visa Requirements Checker","Check visa needs between any two countries","Travel",79],[174,"Trip Cost Estimator","Budget builder for travel itineraries","Travel",76],[175,"Restaurant Rater Overlay","Ratings overlay on Google Maps restaurants","Travel",80],[176,"Local Weather New Tab","New tab shows current weather at your location","Travel",83],[177,"Google Maps Route Saver","Save multi-stop routes for repeated trips","Travel",74],[178,"Nomad Cost Comparator","Compare cost of living between cities","Travel",77],[179,"QR Code Generator","Generate QR for any page or text instantly","Utility",89],[180,"Unit Converter Popup","Convert units from any selected number","Utility",84],[181,"Page Change Detector","Alerts you when a webpage changes content","Utility",82],[182,"Custom Right-Click Menu","Add your own items to the context menu","Utility",78],[183,"Email Tracker Detector","Shows when your emails have been read","Utility",86],[184,"Tab Counter Badge","Shows number of open tabs in toolbar badge","Utility",75],[185,"Scroll Position Saver","Resumes reading at the exact scroll position","Utility",77],[186,"Time Zone Converter","Click any time/date to convert to your timezone","Utility",83],[187,"DNS Lookup Tool","One-click DNS record lookup for any domain","Utility",68],[188,"Whois Quick Lookup","Domain registration info in one click","Utility",65],[189,"Custom Favicon Setter","Set custom favicons for any website","Utility",70],[190,"Browser Zoom Memory","Remembers your zoom level per website","Utility",74],[191,"Auto-Fill Custom Fields","Custom autofill templates for any form","Utility",81],[192,"Tab Mute All","One-click mute all tabs except current","Utility",80],[193,"Reload All Tabs","Reload every open tab with one button","Utility",67],[194,"Find on Page+","Enhanced Ctrl+F with regex support","Utility",73],[195,"AI Prompt Toolkit","Save and reuse AI prompts across ChatGPT/Claude","AI Tools",92],[196,"AI Writing Detector","Detect if text was written by AI","AI Tools",89],[197,"AI Image Detector","Spot AI-generated images on any page","AI Tools",87],[198,"Prompt History Vault","Sync and search your AI chat history","AI Tools",85],[199,"ChatGPT Quick Launch","Open ChatGPT instantly from any page","AI Tools",83],[200,"AI Cost Estimator","Shows API token cost per ChatGPT conversation","AI Tools",78],[201,"Stock Price Ticker","Live stock prices for your watchlist in toolbar","Finance",88],[202,"Crypto Price Alerts","Price alerts for crypto in the browser","Finance",85],[203,"Budget Tracker","Track daily spending from any site","Finance",80],[204,"Invoice Generator","Generate quick invoices from the browser","Finance",82],[205,"Tax Calculator Hover","Hover over any price to see tax-inclusive total","Finance",76],[206,"Salary Comparator","Compare your salary to industry benchmarks","Finance",83],[207,"Job Application Tracker","Track jobs applied to from LinkedIn/Indeed","Job & Career",86],[208,"Resume Keyword Checker","Check if your resume matches a job description","Job & Career",88],[209,"LinkedIn Profile Strength","Real-time tips to improve your LinkedIn profile","Job & Career",84],[210,"Interview Timer","Practice interview answers with a live timer","Job & Career",76],[211,"Glassdoor Salary Overlay","Shows Glassdoor salary data on job listings","Job & Career",85],[212,"FPS Counter Overlay","Shows FPS counter on browser-based games","Gaming",79],[213,"Game Deal Finder","Alerts for discounts on games across stores","Gaming",86],[214,"Speedrun Timer","Precision timer overlay for speedrunning","Gaming",72],[215,"Cheat Sheet Sidebar","Game-specific cheat sheet pinned to browser","Gaming",74],[216,"Custom New Tab Themes","Highly customizable new tab aesthetic themes","Browser Customization",85],[217,"Font Override Tool","Replace any website's fonts with your preferred ones","Browser Customization",78],[218,"Custom CSS Injector","Inject your own CSS into any website","Browser Customization",82],[219,"Homepage Layout Builder","Drag-drop widget homepage builder","Browser Customization",80],[220,"Scroll Speed Controller","Customize mouse scroll speed per website","Misc",74],
+];
+
+let ideas=IDEAS.map(r=>({id:r[0],name:r[1],desc:r[2],niche:r[3],score:r[4],done:false}));
+ideas.sort((a,b)=>b.score-a.score);
+
+let attendance={};
+let checks={};
+let dashChecks={};
+let logs=[];
+let todayPick=null;
+
+const START_DATE=new Date('2025-01-01');
+const TODAY=new Date();
+function dayNum(d){return Math.floor((d-START_DATE)/(1000*60*60*24))+1;}
+const CURR_DAY=Math.min(Math.max(dayNum(TODAY),1),100);
+
+function bs(n){const c=NC[n]||"#94a3b8";return `background:${c}18;color:${c};border:1px solid ${c}33`;}
+function sc(s){return s>=85?'#4ade80':s>=70?'#60a5fa':'#a0a09a';}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function show(v,btn){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  btn.classList.add('active');
+  if(v==='ideas') renderIdeas();
+  if(v==='postprod') renderPostProd();
+  if(v==='log') renderLog();
+  if(v==='dashboard') renderDash();
+}
+
+function togglePhase(id){
+  const b=document.getElementById(id);
+  const a=document.getElementById(id+'-arrow');
+  const open=b.classList.toggle('open');
+  a.textContent=open?'▾':'▸';
+}
+
+function toggleCheck(key){
+  checks[key]=!checks[key];
+  const box=document.getElementById(key+'-box');
+  const lbl=document.getElementById(key+'-lbl');
+  if(box){box.className='check-box'+(checks[key]?' done':'');}
+  if(lbl){lbl.className='check-label'+(checks[key]?' done':'');}
+}
+
+function toggleDash(key){
+  dashChecks[key]=!dashChecks[key];
+  const box=document.getElementById(key+'-box');
+  const lbl=document.getElementById(key+'-lbl');
+  if(box){box.className='check-box'+(dashChecks[key]?' done':'');}
+  if(lbl){lbl.className='check-label'+(dashChecks[key]?' done':'');}
+}
+
+function markToday(status){
+  attendance[CURR_DAY]=status;
+  renderAttendance();
+  toast(status==='present'?'✓ Marked present today!':'✗ Marked absent today.');
+}
+
+function renderAttendance(){
+  const grid=document.getElementById('att-grid');
+  let html='';
+  for(let i=1;i<=100;i++){
+    const s=attendance[i];
+    const isToday=i===CURR_DAY;
+    const isFuture=i>CURR_DAY;
+    const cls='att-day'+(s==='present'?' present':s==='absent'?' absent':'')+(isToday?' today':'')+(isFuture?' future':'');
+    html+=`<div class="${cls}" onclick="${isFuture?'':'toggleAtt('+i+')'}" title="Day ${i}">${i}</div>`;
+  }
+  grid.innerHTML=html;
+  const present=Object.values(attendance).filter(v=>v==='present').length;
+  const bar=document.getElementById('prog-bar');
+  const lbl=document.getElementById('prog-label');
+  const pct=Math.round(present);
+  bar.style.width=pct+'%';
+  lbl.textContent=`${present} days present / ${CURR_DAY-1} days elapsed`;
+  document.getElementById('curr-day').textContent=CURR_DAY;
+}
+
+function toggleAtt(day){
+  const cur=attendance[day];
+  if(cur==='present') attendance[day]='absent';
+  else if(cur==='absent') delete attendance[day];
+  else attendance[day]='present';
+  renderAttendance();
+}
+
+function pickRandom(){
+  const pending=ideas.filter(i=>!i.done);
+  if(!pending.length){toast('All ideas executed! Amazing.');return;}
+  todayPick=pending[Math.floor(Math.random()*Math.min(pending.length,20))];
+  document.getElementById('today-pick-name').textContent=todayPick.name;
+  document.getElementById('today-pick-desc').textContent=todayPick.desc;
+  toast('Idea selected: '+todayPick.name);
+}
+
+function renderDash(){
+  const done=ideas.filter(i=>i.done).length;
+  const pending=ideas.length-done;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Day</div><div class="stat-val">${CURR_DAY}</div><div class="stat-sub">of 100</div></div>
+    <div class="stat-card"><div class="stat-label">Executed</div><div class="stat-val" style="color:var(--green)">${done}</div><div class="stat-sub">extensions live</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val" style="color:var(--accent)">${pending}</div><div class="stat-sub">ideas queued</div></div>
+    <div class="stat-card"><div class="stat-label">Days Present</div><div class="stat-val">${Object.values(attendance).filter(v=>v==='present').length}</div><div class="stat-sub">attendance</div></div>
+  `;
+  if(!todayPick){
+    const first=ideas.find(i=>!i.done);
+    todayPick=first||ideas[0];
+    document.getElementById('today-pick-name').textContent=todayPick?todayPick.name:'No ideas pending';
+    document.getElementById('today-pick-desc').textContent=todayPick?todayPick.desc:'';
+  }
+  renderAttendance();
+}
+
+function renderIdeas(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const nf=document.getElementById('niche-f').value;
+  const sf=document.getElementById('status-f').value;
+  let arr=ideas.filter(e=>{
+    const mq=!q||e.name.toLowerCase().includes(q)||e.desc.toLowerCase().includes(q)||e.niche.toLowerCase().includes(q);
+    const mn=!nf||e.niche===nf;
+    const ms=!sf||(sf==='done'&&e.done)||(sf==='pending'&&!e.done);
+    return mq&&mn&&ms;
+  });
+  const done=ideas.filter(i=>i.done).length;
+  document.getElementById('ideas-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-val">220</div></div>
+    <div class="stat-card"><div class="stat-label">Executed</div><div class="stat-val" style="color:var(--green)">${done}</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val" style="color:var(--accent)">${220-done}</div></div>
+    <div class="stat-card"><div class="stat-label">Showing</div><div class="stat-val">${arr.length}</div></div>
+  `;
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('ideas-tbody').innerHTML=arr.map((e,i)=>`<tr class="${e.done?'done-row':''}">
+    <td class="rank-cell">${i<3&&!document.getElementById('niche-f').value&&!document.getElementById('q').value?medals[i]:i+1}</td>
+    <td class="name-cell">${e.name}</td>
+    <td class="desc-cell">${e.desc}</td>
+    <td><span class="niche-badge" style="${bs(e.niche)}">${e.niche}</span></td>
+    <td class="score-cell"><div class="score-wrap"><div class="score-bg"><div class="score-fill" style="width:${e.score}%;background:${sc(e.score)}"></div></div><span style="font-size:11px;color:var(--text3);min-width:24px;text-align:right">${e.score}</span></div></td>
+    <td class="chk-cell"><input type="checkbox" class="idea-check" ${e.done?'checked':''} onchange="toggleIdea(${e.id},this)"></td>
+  </tr>`).join('');
+  document.getElementById('ideas-no-res').style.display=arr.length?'none':'block';
+}
+
+function toggleIdea(id,el){
+  const idea=ideas.find(i=>i.id===id);
+  if(!idea) return;
+  idea.done=el.checked;
+  if(idea.done){
+    addToPostProd(idea);
+    toast('✓ "'+idea.name+'" marked as executed → Post Production');
+  } else {
+    toast('Unmarked: '+idea.name);
+  }
+  renderIdeas();
+  renderDash();
+}
+
+let postProd=[];
+function addToPostProd(idea){
+  if(postProd.find(p=>p.id===idea.id)) return;
+  postProd.unshift({
+    id:idea.id,name:idea.name,niche:idea.niche,score:idea.score,
+    status:'Developing',installs:0,xPosts:0,linkedinPosts:0,
+    publishDate:'',storeUrl:'',dayAdded:CURR_DAY,
+    dailyChecks:{}
+  });
+}
+
+function renderPostProd(){
+  const el=document.getElementById('prod-list');
+  document.getElementById('prod-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">In Production</div><div class="stat-val">${postProd.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Live</div><div class="stat-val" style="color:var(--green)">${postProd.filter(p=>p.status==='Live').length}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Installs</div><div class="stat-val">${postProd.reduce((s,p)=>s+p.installs,0)}</div></div>
+    <div class="stat-card"><div class="stat-label">X Posts</div><div class="stat-val">${postProd.reduce((s,p)=>s+p.xPosts,0)}</div></div>
+  `;
+  if(!postProd.length){el.innerHTML='<div style="color:var(--text3);font-size:13px;text-align:center;padding:40px">No extensions in post production yet. Execute ideas from the Ideas Vault to populate this.</div>';return;}
+  el.innerHTML=postProd.map((p,idx)=>`
+    <div class="prod-card">
+      <div class="prod-header">
+        <div style="flex:1">
+          <div class="prod-name">${p.name}</div>
+          <div style="font-size:12px;color:var(--text3)">Day ${p.dayAdded} · <span class="niche-badge" style="${bs(p.niche)}">${p.niche}</span></div>
+        </div>
+        <select class="sel" onchange="updateProdStatus(${idx},this.value)">
+          <option ${p.status==='Developing'?'selected':''}>Developing</option>
+          <option ${p.status==='Review'?'selected':''}>Review</option>
+          <option ${p.status==='Live'?'selected':''}>Live</option>
+        </select>
+      </div>
+      <div class="growth-row">
+        <div class="growth-stat">
+          <div class="growth-val">${p.installs}</div>
+          <div class="growth-lbl">Installs</div>
+        </div>
+        <div class="growth-stat">
+          <div class="growth-val">${p.xPosts}</div>
+          <div class="growth-lbl">X Posts</div>
+        </div>
+        <div class="growth-stat">
+          <div class="growth-val">${p.linkedinPosts}</div>
+          <div class="growth-lbl">LinkedIn</div>
+        </div>
+        <div class="growth-stat">
+          <div class="growth-val">${p.score}</div>
+          <div class="growth-lbl">Viral Score</div>
+        </div>
+      </div>
+      <div class="sched-row" style="margin-bottom:10px">
+        <span>📅 Schedule X/LinkedIn post:</span>
+        <input type="date" class="sched-input" value="${p.publishDate}" onchange="updateProdDate(${idx},this.value)">
+        <input class="sched-input" style="flex:1" placeholder="Chrome Store URL" value="${p.storeUrl}" onchange="updateProdUrl(${idx},this.value)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div class="card-sm">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Today's Checklist</div>
+          <div class="check-item" onclick="toggleProd(${idx},'logo')"><div class="check-box ${p.dailyChecks.logo?'done':''}"></div><div class="check-label ${p.dailyChecks.logo?'done':''}">Logo designed</div></div>
+          <div class="check-item" onclick="toggleProd(${idx},'ui')"><div class="check-box ${p.dailyChecks.ui?'done':''}"></div><div class="check-label ${p.dailyChecks.ui?'done':''}">UI/UX reviewed</div></div>
+          <div class="check-item" onclick="toggleProd(${idx},'store')"><div class="check-box ${p.dailyChecks.store?'done':''}"></div><div class="check-label ${p.dailyChecks.store?'done':''}">Published to store</div></div>
+        </div>
+        <div class="card-sm">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">CEO Actions</div>
+          <div class="check-item" onclick="toggleProd(${idx},'xpost')"><div class="check-box ${p.dailyChecks.xpost?'done':''}"></div><div class="check-label ${p.dailyChecks.xpost?'done':''}">X post written</div></div>
+          <div class="check-item" onclick="toggleProd(${idx},'li')"><div class="check-box ${p.dailyChecks.li?'done':''}"></div><div class="check-label ${p.dailyChecks.li?'done':''}">LinkedIn posted</div></div>
+          <div class="check-item" onclick="toggleProd(${idx},'engage')"><div class="check-box ${p.dailyChecks.engage?'done':''}"></div><div class="check-label ${p.dailyChecks.engage?'done':''}">Engaged replies</div></div>
+        </div>
+        <div class="card-sm">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Growth Metrics</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <span style="font-size:11px;color:var(--text2)">Installs:</span>
+            <input type="number" class="sched-input" style="width:70px" value="${p.installs}" onchange="updateInstalls(${idx},this.value)" min="0">
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <span style="font-size:11px;color:var(--text2)">X posts:</span>
+            <input type="number" class="sched-input" style="width:70px" value="${p.xPosts}" onchange="updateXPosts(${idx},this.value)" min="0">
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11px;color:var(--text2)">LinkedIn:</span>
+            <input type="number" class="sched-input" style="width:70px" value="${p.linkedinPosts}" onchange="updateLI(${idx},this.value)" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleProd(idx,key){
+  postProd[idx].dailyChecks[key]=!postProd[idx].dailyChecks[key];
+  renderPostProd();
+}
+function updateProdStatus(idx,v){postProd[idx].status=v;renderPostProd();}
+function updateProdDate(idx,v){postProd[idx].publishDate=v;}
+function updateProdUrl(idx,v){postProd[idx].storeUrl=v;}
+function updateInstalls(idx,v){postProd[idx].installs=parseInt(v)||0;renderPostProd();}
+function updateXPosts(idx,v){postProd[idx].xPosts=parseInt(v)||0;renderPostProd();}
+function updateLI(idx,v){postProd[idx].linkedinPosts=parseInt(v)||0;renderPostProd();}
+
+function saveLog(){
+  const ext=document.getElementById('log-ext').value.trim();
+  if(!ext){toast('Enter an extension name first.');return;}
+  const entry={
+    date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),
+    day:document.getElementById('log-day').value||CURR_DAY,
+    ext,
+    cto:document.getElementById('log-cto').value,
+    ceo:document.getElementById('log-ceo').value,
+    installs:document.getElementById('log-installs').value||0,
+    notes:document.getElementById('log-notes').value
+  };
+  logs.unshift(entry);
+  document.getElementById('log-ext').value='';
+  document.getElementById('log-installs').value='';
+  document.getElementById('log-notes').value='';
+  renderLog();
+  toast('✓ Log entry saved!');
+}
+
+function renderLog(){
+  const el=document.getElementById('log-list');
+  if(!logs.length){el.innerHTML='<div style="color:var(--text3);font-size:13px;text-align:center;padding:40px">No log entries yet. Save your first entry above.</div>';return;}
+  el.innerHTML=logs.map((l,i)=>`
+    <div class="log-entry">
+      <div class="log-date">Day ${l.day} · ${l.date}</div>
+      <div style="font-weight:600;font-size:15px;margin-bottom:8px">${l.ext}</div>
+      <div class="log-item"><span class="log-role role-cto">CTO</span>${l.cto}</div>
+      <div class="log-item"><span class="log-role role-ceo">CEO</span>${l.ceo}</div>
+      <div class="log-item"><span class="log-role role-design">📊</span>${l.installs} installs today</div>
+      ${l.notes?`<div class="log-item" style="margin-top:4px;color:var(--text2);font-style:italic">"${l.notes}"</div>`:''}
+    </div>
+  `).join('');
+}
+
+// Init niche filter
+const ns=document.getElementById('niche-f');
+NICHES_ALL.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;ns.appendChild(o);});
+
+renderDash();
+renderIdeas();
+</script>
+</body>
+</html>
